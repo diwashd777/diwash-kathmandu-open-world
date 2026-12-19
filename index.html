@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DIWASH: KATHMANDU OPEN WORLD</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,Arial}
+canvas{display:block}button{background:#263b43;color:white;border:1px solid #ffffff55;border-radius:10px;padding:11px 14px;font-weight:700}
+#menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(#101820d9,#101820ee),radial-gradient(circle at 50% 30%,#b77a4b,#101820);text-align:center}
+#menu .card{width:min(88vw,430px);padding:22px;background:#17232beF;border:1px solid #ffffff44;border-radius:18px}
+#menu h1{font-size:clamp(23px,6vw,34px);margin:5px}#menu p{color:#d5dce0;font-size:14px;line-height:1.45}
+.menuBtns{display:grid;gap:9px;margin-top:18px}#hud{position:fixed;z-index:4;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:#101820cc;border:1px solid #ffffff33;border-radius:10px;padding:8px 11px;font-size:12px}
+#help{position:fixed;bottom:10px;left:10px;z-index:4;max-width:55%;line-height:1.4}
+#actions{position:fixed;right:10px;bottom:12px;z-index:5;display:grid;gap:7px}
+#stick{position:fixed;left:17px;bottom:18px;width:112px;height:112px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;z-index:5;touch-action:none}
+#nub{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#ffffff99}
+#toast{position:fixed;z-index:6;top:62px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 13px;border-radius:9px;max-width:85vw;text-align:center}
+@media(min-width:800px){#stick{display:none}#help{max-width:330px}}
+</style></head><body>
+<div id="menu"><div class="card"><h1>DIWASH: KATHMANDU OPEN WORLD</h1><p>A Kathmandu-inspired 3D prototype</p><div class="menuBtns">
+<button id="new">NEW GAME</button><button id="continue">CONTINUE / LOAD SAVE</button><button id="saveMenu">SAVE GAME</button><button id="story">STORY MODE — COMING IN UPDATE</button>
+</div><p id="menuNote">Start a new game to explore Dibu's home and the city.</p></div></div>
+<div id="hud"><div class="panel"><b>DIWASH: KATHMANDU OPEN WORLD</b><br><span id="mission">Free roam · Dibu's home</span></div><div class="panel" id="stats">Rs. 500 · Health 100</div></div>
+<div id="toast">This is Dibu, the main character you are playing now.</div>
+<div id="help" class="panel">WASD / arrows or mobile joystick to move. Mouse drag rotates camera. Explore your Nepali-style home and city.</div>
+<div id="stick"><div id="nub"></div></div>
+<div id="actions"><button id="outfit">Outfit: Suit</button><button id="ride">Ride bike</button><button id="missionBtn">Mission: Delivery</button><button id="store">Visit store</button><button id="save">Save</button><button id="menuBtn">Menu</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db8c9);scene.fog=new THREE.Fog(0x9db8c9,55,165);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x64513d,2));const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-35,55,20);sun.castShadow=true;scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.86});
+function box(x,y,z,w,h,d,m,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+box(0,-.05,0,220,.1,220,mat(0x899176));box(0,.02,0,12,.08,220,mat(0x33383b));box(0,.02,0,220,.08,12,mat(0x33383b));
+for(let x=-5;x<=5;x+=2)box(x,.08,0,.07,.02,8,mat(0xd8d1b3));
+const brick=mat(0x985b43),plaster=mat(0xc9b28e),roof=mat(0x514039);
+function building(x,z,w,h,d,m){box(x,h/2,z,w,h,d,m);box(x,h+.15,z,w+.3,.3,d+.3,roof);for(let y=1.5;y<h-1;y+=2)for(let xx=-w/2+1;xx<w/2-.4;xx+=2)box(x+xx,y,z+d/2+.03,.65,.8,.06,mat(0x354b59))}
+for(let x=-38;x<=38;x+=13)for(let z=-38;z<=38;z+=14)if(Math.abs(x)>10&&Math.abs(z)>10)building(x,z,7,5+(Math.abs(x+z)%3)*2,7,(x+z)%2?brick:plaster);
+const tower=new THREE.Group();tower.position.set(22,0,-24);scene.add(tower);for(let i=0;i<7;i++){let a=new THREE.Mesh(new THREE.CylinderGeometry(2.7-i*.3,3-i*.3,2.5,12),mat(0xd2c09e));a.position.y=1.25+i*2.5;tower.add(a)}let tip=new THREE.Mesh(new THREE.ConeGeometry(.7,3,10),roof);tip.position.y=19;tower.add(tip);
+function tree(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.32,2,7),mat(0x62452d));t.position.set(x,1,z);scene.add(t);let c=new THREE.Mesh(new THREE.SphereGeometry(1.5,9,7),mat(0x416b46));c.position.set(x,3,z);scene.add(c)}for(let i=0;i<28;i++)tree(Math.sin(i*8)*48,Math.cos(i*3.7)*48);
+// Dibu's Nepali-inspired home: brick walls, carved-wood style trim, tiled roof, courtyard, prayer flags
+building(-12,10,12,5,10,brick);box(-12,2.8,15.08,12,.18,.16,mat(0x5a3828));for(let x=-16;x<=-8;x+=2){box(x,2.8,15.2,.13,3.2,.13,mat(0x5a3828));box(x,4.4,15.2,1.7,.14,.15,mat(0x5a3828))}
+box(-12,5.4,10,13,.25,11,mat(0x45362e));for(let i=0;i<5;i++){let flag=box(-17+i*2,6.2,5,.9,.45,.04,mat([0x3c6b9c,0xe2c74c,0xb43b38,0x4b8b59,0xe9e2d0][i]));flag.rotation.z=.15}
+box(-12,.12,19,18,.2,12,mat(0x9b8061));for(let i=0;i<3;i++)box(-18+i*6,.25,18,1.4,.15,1.4,mat(0x72523c));
+// character
+const player=new THREE.Group();scene.add(player);const skin=mat(0xb87950),dark=mat(0x17191d),suit=mat(0x34383c),blue=mat(0x1765a0),olive=mat(0x596044);
+let torso=box(0,1.75,0,.85,1.15,.42,suit,player);let head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),skin);head.position.y=2.62;player.add(head);let hair=new THREE.Mesh(new THREE.SphereGeometry(.4,14,9,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=2.77;player.add(hair);let shades=box(0,2.67,.34,.65,.14,.08,dark,player);let tie=new THREE.Mesh(new THREE.ConeGeometry(.12,.55,4),mat(0xc8bca4));tie.position.set(0,1.85,.24);player.add(tie);
+for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.9,8),suit);arm.position.set(s*.55,1.75,0);player.add(arm);let leg=new THREE.Mesh(new THREE.CylinderGeometry(.17,.18,.95,8),dark);leg.position.set(s*.23,.65,0);player.add(leg)}
+player.position.set(-12,0,20);
+const bike=new THREE.Group();scene.add(bike);bike.position.set(4,0,5);for(let x of [-.8,.8]){let w=new THREE.Mesh(new THREE.TorusGeometry(.48,.09,10,20),dark);w.rotation.y=Math.PI/2;w.position.set(x,.55,0);bike.add(w)}box(0,1.05,0,1.8,.18,.2,mat(0xb52e27),bike);box(0,1.35,0,.7,.16,.4,dark,bike);
+let money=500,health=100,outfit=0,riding=false,job=0,completed=0,slowUntil=0,keys={},joy={x:0,y:0},yaw=0,drag=false,lastX=0;
+function toast(t){let e=document.querySelector('#toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',3200)}
+function refresh(){document.querySelector('#stats').textContent=`Rs. ${money} · Health ${health}`;document.querySelector('#mission').textContent=job?'Mission active · '+(job===1?'Delivery run':'Recover stolen parcel'):'Free roam · Dibu\\'s home'}
+function save(){localStorage.setItem('dibuSave',JSON.stringify({x:player.position.x,z:player.position.z,money,health,outfit,completed}));toast('Game saved on this device.');refresh()}
+function load(){let s=localStorage.getItem('dibuSave');if(!s){toast('No saved game found yet.');return}let d=JSON.parse(s);player.position.set(d.x||-12,0,d.z||20);money=d.money??500;health=d.health??100;outfit=d.outfit||0;completed=d.completed||0;applyOutfit();refresh();toast('Saved game loaded.')}
+function applyOutfit(){torso.material=outfit?blue:suit;tie.visible=!outfit;shades.visible=!outfit;document.querySelector('#outfit').textContent=outfit?'Outfit: Blue tee':'Outfit: Suit'}
+document.querySelector('#outfit').onclick=()=>{outfit=1-outfit;applyOutfit();toast('Dibu changed outfit.')};
+document.querySelector('#save').onclick=save;document.querySelector('#saveMenu').onclick=()=>{save();document.querySelector('#menu').style.display='grid'};
+document.querySelector('#continue').onclick=()=>{load();document.querySelector('#menu').style.display='none'};
+document.querySelector('#new').onclick=()=>{player.position.set(-12,0,20);money=500;health=100;outfit=0;completed=0;job=0;applyOutfit();refresh();document.querySelector('#menu').style.display='none';toast('This is Dibu, the main character you are playing now. He lives alone in his Nepali-style home in Kathmandu.')};
+document.querySelector('#story').onclick=()=>toast('Story Mode is planned for a future update.');
+document.querySelector('#menuBtn').onclick=()=>document.querySelector('#menu').style.display='grid';
+document.querySelector('#ride').onclick=()=>{if(player.position.distanceTo(bike.position)<3.5){riding=!riding;toast(riding?'Riding your personal bike':'You got off the bike')}else toast('Walk closer to your bike first')};
+document.querySelector('#missionBtn').onclick=()=>{job=job===0?1:job===1?2:0;toast(job===1?'Mission: deliver a household parcel to the marked drop point.':job===2?'Mission: recover a stolen parcel and return it safely.':'Mission board closed.');refresh()};
+document.querySelector('#store').onclick=()=>{if(player.position.distanceTo(new THREE.Vector3(0,0,0))<12){toast('City store: fictional non-real gadgets are planned. No real-world weapon instructions or realistic weapon models.');}else toast('Visit the market area near the central road to browse the store.')};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag&&innerWidth>700){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});stick.addEventListener('pointerup',()=>{joy={x:0,y:0};nub.style.transform='translate(0,0)'});
+function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),k=Math.min(1,48/(l||1));joy={x:x*k/48,y:y*k/48};nub.style.transform=`translate(${joy.x*42}px,${joy.y*42}px)`}
+let prev=performance.now();function loop(t){requestAnimationFrame(loop);let dt=Math.min(.04,(t-prev)/1000);prev=t;let f=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)+joy.y,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let speed=riding?12:5,dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let delta=dir.multiplyScalar(-f*speed*dt).add(right.multiplyScalar(side*speed*dt));if(riding){bike.position.add(delta);player.position.copy(bike.position);bike.rotation.y=yaw}else{player.position.add(delta);if(delta.length()>.001)player.rotation.y=Math.atan2(delta.x,delta.z)}player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);let target=player.position.clone().add(new THREE.Vector3(0,2,0));camera.position.lerp(target.clone().add(new THREE.Vector3(Math.sin(yaw)*9,6,Math.cos(yaw)*9)),.12);camera.lookAt(target);renderer.timeScale=t<slowUntil?.28:1;renderer.render(scene,camera)}
+requestAnimationFrame(loop);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+refresh();toast('This is Dibu — the main character of your game.');
+</script></body></html>
