@@ -60,7 +60,7 @@ function applyOutfit(){torso.material=outfit?blue:suit;tie.visible=!outfit;shade
 document.querySelector('#outfit').onclick=()=>{outfit=1-outfit;applyOutfit();toast('Dibu changed outfit.')};
 document.querySelector('#save').onclick=save;document.querySelector('#saveMenu').onclick=()=>{save();document.querySelector('#menu').style.display='grid'};
 document.querySelector('#continue').onclick=()=>{load();document.querySelector('#menu').style.display='none'};
-document.querySelector('#new').onclick=()=>{player.position.set(-12,0,20);money=500;health=100;outfit=0;completed=0;job=0;applyOutfit();refresh();document.querySelector('#menu').style.display='none';toast('This is Dibu, the main character you are playing now. He lives alone in his Nepali-style home in Kathmandu.')};
+document.querySelector('#new').onclick=()=>{player.position.set(-12,0,20);money=500;health=100;outfit=0;completed=0;job=0;applyOutfit();refresh();{document}.querySelector('#menu').style.display='none';toast('This is Dibu, the main character you are playing now. He lives alone in his Nepali-style home in Kathmandu.')};
 document.querySelector('#story').onclick=()=>toast('Story Mode is planned for a future update.');
 document.querySelector('#menuBtn').onclick=()=>document.querySelector('#menu').style.display='grid';
 document.querySelector('#ride').onclick=()=>{if(player.position.distanceTo(bike.position)<3.5){riding=!riding;toast(riding?'Riding your personal bike':'You got off the bike')}else toast('Walk closer to your bike first')};
